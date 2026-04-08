@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FILIPPO FIT v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --border: #2a2a3a;
+  --accent: #c8f135;
+  --accent2: #3bf0b2;
+  --accent3: #f0603b;
+  --text: #e8e8f0;
+  --muted: #6a6a8a;
+  --danger: #f03b5a;
+  --yellow: #f0b03b;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:999;opacity:0.35;}
+
+/* HEADER */
+.header{padding:20px 20px 0;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;max-width:680px;margin:0 auto;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:2px;line-height:1;color:var(--accent);text-shadow:0 0 40px rgba(200,241,53,0.3);}
+.logo span{color:var(--text);}
+.logo sub{font-size:14px;color:var(--muted);letter-spacing:3px;display:block;margin-top:2px;}
+.deadline-badge{background:linear-gradient(135deg,var(--accent3),#f0903b);color:#fff;font-family:'DM Mono',monospace;font-size:10px;padding:6px 12px;border-radius:6px;font-weight:500;letter-spacing:1px;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:1px;}
+.deadline-badge .days{font-size:24px;font-weight:700;line-height:1;}
+
+/* NAV */
+.nav{display:flex;gap:4px;padding:16px 20px 0;overflow-x:auto;scrollbar-width:none;max-width:680px;margin:0 auto;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:7px 14px;border:1px solid var(--border);border-radius:4px;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap;transition:all 0.2s;}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.nav-btn.active{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700;}
+
+/* MAIN */
+.main{padding:16px 20px 100px;max-width:680px;margin:0 auto;}
+.section{display:none;}
+.section.active{display:block;animation:fadeIn 0.25s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;}
+.card-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;margin-bottom:12px;}
+.divider{height:1px;background:var(--border);margin:12px 0;}
+
+/* XP */
+.xp-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:14px;}
+.xp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.xp-level{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--accent);}
+.xp-points{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+.xp-bar-bg{height:7px;background:var(--surface2);border-radius:99px;overflow:hidden;}
+.xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width 0.8s cubic-bezier(0.16,1,0.3,1);box-shadow:0 0 10px rgba(200,241,53,0.35);}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+@media(min-width:420px){.stats-grid{grid-template-columns:repeat(4,1fr);}}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;position:relative;overflow:hidden;}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent-color,var(--accent));}
+.stat-card .val{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:1px;color:var(--accent-color,var(--accent));line-height:1;}
+.stat-card .unit{font-size:12px;font-weight:300;color:var(--muted);margin-left:1px;}
+.stat-card .lbl{font-size:10px;color:var(--muted);margin-top:3px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1px;}
+
+/* MACROS */
+.macro-row{display:flex;gap:8px;margin-top:10px;}
+.macro-pill{flex:1;background:var(--surface2);border-radius:8px;padding:10px;text-align:center;position:relative;}
+.macro-pill .m-val{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;}
+.macro-pill .m-lbl{font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1px;display:block;margin-top:2px;}
+.macro-pill .m-sub{font-size:9px;color:var(--muted);font-family:'DM Mono',monospace;display:block;margin-top:1px;}
+.macro-pill.carbo .m-val{color:var(--yellow);}
+.macro-pill.pro .m-val{color:var(--accent2);}
+.macro-pill.fat .m-val{color:var(--accent3);}
+.macro-pill .bar-mini{height:3px;background:var(--border);border-radius:99px;margin-top:6px;overflow:hidden;}
+.macro-pill .bar-mini-fill{height:100%;border-radius:99px;transition:width 0.5s ease;}
+.macro-pill.carbo .bar-mini-fill{background:var(--yellow);}
+.macro-pill.pro .bar-mini-fill{background:var(--accent2);}
+.macro-pill.fat .bar-mini-fill{background:var(--accent3);}
+
+/* KCAL RING */
+.kcal-ring-wrap{display:flex;align-items:center;gap:16px;margin-bottom:14px;}
+.ring-cont{position:relative;width:100px;height:100px;flex-shrink:0;}
+.ring-cont svg{transform:rotate(-90deg);}
+.ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;line-height:1;}
+.ring-txt .rk{font-size:22px;color:var(--accent);}
+.ring-txt .rl{font-size:18px;color:var(--muted);}
+.ring-txt small{font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:3px;}
+
+/* CHECKLIST */
+.check-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all 0.2s;}
+.check-item:last-child{border-bottom:none;}
+.check-box{width:20px;height:20px;border:2px solid var(--border);border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-size:12px;}
+.check-item.done .check-box{background:var(--accent);border-color:var(--accent);color:var(--bg);}
+.check-item .check-text{flex:1;font-size:13px;line-height:1.3;}
+.check-item.done .check-text{text-decoration:line-through;color:var(--muted);}
+.check-item .xp-badge{font-family:'DM Mono',monospace;font-size:9px;color:var(--accent);background:rgba(200,241,53,0.1);padding:2px 5px;border-radius:3px;letter-spacing:1px;}
+
+/* STREAK WEEK */
+.week-dots{display:flex;gap:5px;margin-top:10px;}
+.week-dot{flex:1;max-width:40px;aspect-ratio:1;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:8px;color:var(--muted);text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+.week-dot.done{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700;}
+.week-dot.today{border-color:var(--accent);color:var(--accent);}
+
+/* ===== FOOD TRACKER ===== */
+.food-search-wrap{position:relative;margin-bottom:12px;}
+.food-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border 0.2s;}
+.food-input:focus{border-color:var(--accent);}
+.food-input::placeholder{color:var(--muted);}
+.food-dropdown{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;z-index:50;max-height:260px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.5);}
+.food-opt{padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--border);transition:background 0.15s;}
+.food-opt:last-child{border-bottom:none;}
+.food-opt:hover{background:var(--surface2);}
+.food-opt-name{font-size:13px;font-weight:500;}
+.food-opt-info{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:2px;}
+
+.qty-row{display:flex;gap:8px;align-items:center;margin-bottom:12px;}
+.qty-input{width:90px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'DM Mono',monospace;font-size:14px;outline:none;transition:border 0.2s;}
+.qty-input:focus{border-color:var(--accent);}
+.qty-label{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;}
+.selected-food-preview{background:rgba(200,241,53,0.07);border:1px solid rgba(200,241,53,0.2);border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:13px;}
+.selected-food-preview strong{color:var(--accent);}
+
+.btn{background:var(--accent);color:var(--bg);border:none;border-radius:8px;padding:10px 16px;font-family:'DM Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+.btn:hover{opacity:0.85;transform:translateY(-1px);}
+.btn.secondary{background:transparent;border:1px solid var(--border);color:var(--text);}
+.btn.danger{background:transparent;border:1px solid var(--danger);color:var(--danger);}
+.btn.sm{padding:6px 10px;font-size:10px;}
+
+/* LOG LIST */
+.log-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.log-item:last-child{border-bottom:none;}
+.log-name{flex:1;font-size:13px;}
+.log-qty{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+.log-kcal{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent);min-width:55px;text-align:right;}
+.log-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 4px;transition:color 0.2s;}
+.log-del:hover{color:var(--danger);}
+
+/* AI SUGGESTION BOX */
+.ai-box{background:linear-gradient(135deg,rgba(59,240,178,0.06),rgba(200,241,53,0.04));border:1px solid rgba(59,240,178,0.25);border-radius:12px;padding:16px;margin-bottom:14px;}
+.ai-box-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.ai-box-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent2);}
+.ai-suggestion{font-size:13px;line-height:1.7;color:var(--text);}
+.ai-suggestion .kcal-tag{display:inline-block;background:rgba(200,241,53,0.1);color:var(--accent);font-family:'DM Mono',monospace;font-size:10px;padding:1px 6px;border-radius:3px;margin-left:4px;}
+
+/* CALORIE EXPLAINER */
+.explainer-block{background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:10px;}
+.exp-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+.exp-formula{font-family:'DM Mono',monospace;font-size:12px;line-height:1.9;color:var(--text);}
+.exp-formula .var{color:var(--accent2);}
+.exp-formula .res{color:var(--accent);font-weight:700;}
+.exp-formula .dim{color:var(--muted);}
+
+/* WEIGHT */
+.weight-input-row{display:flex;gap:8px;margin-bottom:14px;}
+.w-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'DM Mono',monospace;font-size:14px;outline:none;transition:border 0.2s;}
+.w-input:focus{border-color:var(--accent);}
+.w-input::placeholder{color:var(--muted);}
+.weight-entry{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.weight-entry:last-child{border-bottom:none;}
+.w-date{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);min-width:65px;}
+.w-val{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);}
+.w-unit{font-size:11px;color:var(--muted);}
+.w-delta{font-family:'DM Mono',monospace;font-size:10px;margin-left:auto;}
+.w-delta.neg{color:var(--accent2);}
+.w-delta.pos{color:var(--danger);}
+.w-bmi{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-left:6px;}
+
+/* PROGRAM */
+.week-block{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px;}
+.week-header{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.week-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;}
+.phase-badge{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:3px 7px;border-radius:3px;}
+.phase-badge.cut{background:rgba(240,96,59,0.15);color:var(--accent3);border:1px solid rgba(240,96,59,0.3);}
+.phase-badge.build{background:rgba(59,240,178,0.1);color:var(--accent2);border:1px solid rgba(59,240,178,0.3);}
+.day-row{padding:11px 18px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:55px 1fr auto;gap:10px;align-items:center;}
+.day-row:last-child{border-bottom:none;}
+.day-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;}
+.day-activity{font-size:12px;line-height:1.4;}
+.day-activity strong{color:var(--accent);font-weight:700;}
+.day-type{font-size:9px;font-family:'DM Mono',monospace;padding:2px 6px;border-radius:3px;white-space:nowrap;}
+.day-type.gym{background:rgba(200,241,53,0.1);color:var(--accent);}
+.day-type.cardio{background:rgba(59,240,178,0.1);color:var(--accent2);}
+.day-type.rest{background:rgba(106,106,138,0.1);color:var(--muted);}
+
+/* ACHIEVEMENT */
+.achiev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.achiev-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 8px;text-align:center;transition:all 0.2s;}
+.achiev-item.unlocked{border-color:var(--accent);background:rgba(200,241,53,0.05);}
+.achiev-icon{font-size:24px;margin-bottom:4px;display:block;filter:grayscale(1);opacity:0.35;}
+.achiev-item.unlocked .achiev-icon{filter:none;opacity:1;}
+.achiev-name{font-size:9px;font-family:'DM Mono',monospace;color:var(--muted);letter-spacing:0.5px;}
+.achiev-item.unlocked .achiev-name{color:var(--accent);}
+
+/* HIGHLIGHT */
+.highlight-box{background:rgba(200,241,53,0.05);border:1px solid rgba(200,241,53,0.18);border-radius:10px;padding:14px;margin-bottom:12px;}
+.highlight-box .hb-title{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+.highlight-box p{font-size:13px;line-height:1.7;color:var(--text);}
+
+/* TOAST */
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--accent);color:var(--bg);font-family:'DM Mono',monospace;font-size:11px;font-weight:700;letter-spacing:1px;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:all 0.3s;white-space:nowrap;z-index:9999;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,15,0.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;padding:7px 0 18px;z-index:100;}
+.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:none;color:var(--muted);font-size:17px;cursor:pointer;padding:3px;transition:all 0.2s;}
+.bnav-btn span{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;text-transform:uppercase;}
+.bnav-btn.active{color:var(--accent);}
+
+/* PROGRESS RING */
+.progress-ring-wrap{display:flex;align-items:center;gap:16px;margin-bottom:14px;}
+.ring-container{position:relative;width:85px;height:85px;flex-shrink:0;}
+.ring-container svg{transform:rotate(-90deg);}
+.ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--accent);line-height:1;}
+.ring-text small{font-family:'DM Mono',monospace;font-size:7px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+
+/* MEAL BLOCK */
+.meal-block{background:var(--surface2);border-radius:8px;padding:12px;margin-bottom:9px;}
+.meal-time{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:5px;}
+.meal-desc{font-size:13px;line-height:1.6;color:var(--text);}
+.meal-kcal{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:5px;}
+
+/* TIPS */
+.tip-row{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);align-items:flex-start;}
+.tip-row:last-child{border-bottom:none;}
+.tip-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.tip-text{font-size:12px;line-height:1.65;color:var(--text);}
+.tip-text strong{color:var(--accent);}
+
+/* INFO PILL */
+.info-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(59,240,178,0.08);border:1px solid rgba(59,240,178,0.2);border-radius:5px;padding:3px 8px;font-family:'DM Mono',monospace;font-size:10px;color:var(--accent2);cursor:pointer;margin-left:6px;transition:all 0.2s;}
+.info-pill:hover{background:rgba(59,240,178,0.15);}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:500;display:none;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px 16px 0 0;width:100%;max-width:680px;padding:24px 20px 40px;max-height:80vh;overflow-y:auto;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin-bottom:14px;color:var(--accent);}
+.modal-close{float:right;background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;margin-top:-4px;}
+
+/* TABS */
+.tab-row{display:flex;gap:4px;margin-bottom:14px;}
+.tab-btn{flex:1;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:8px 6px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;text-align:center;transition:all 0.2s;}
+.tab-btn.active{background:var(--surface2);border-color:var(--accent);color:var(--accent);}
+
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* STORAGE INFO */
+.storage-card{background:linear-gradient(135deg,rgba(59,240,178,0.05),rgba(200,241,53,0.03));border:1px solid rgba(59,240,178,0.2);border-radius:12px;padding:16px;margin-bottom:12px;}
+.storage-method{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.storage-method:last-child{border-bottom:none;}
+.s-icon{font-size:22px;flex-shrink:0;}
+.s-title{font-size:13px;font-weight:700;margin-bottom:3px;}
+.s-desc{font-size:12px;color:var(--muted);line-height:1.6;}
+.badge-green{display:inline-block;background:rgba(59,240,178,0.15);color:var(--accent2);font-family:'DM Mono',monospace;font-size:9px;padding:2px 6px;border-radius:3px;margin-left:5px;}
+.badge-orange{display:inline-block;background:rgba(240,176,59,0.15);color:var(--yellow);font-family:'DM Mono',monospace;font-size:9px;padding:2px 6px;border-radius:3px;margin-left:5px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="logo">FILIPPO<span>FIT</span></div>
+    <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:2px;margin-top:3px;">PANCIA PIATTA A GIUGNO ⚡ v2</div>
+  </div>
+  <div class="deadline-badge">
+    <span class="days" id="daysLeft">—</span>
+    <span>giorni</span>
+    <span>al goal</span>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('oggi')">Oggi</button>
+  <button class="nav-btn" onclick="showSection('tracker')">Tracker</button>
+  <button class="nav-btn" onclick="showSection('programma')">Piano</button>
+  <button class="nav-btn" onclick="showSection('menu')">Menu</button>
+  <button class="nav-btn" onclick="showSection('peso')">Peso</button>
+  <button class="nav-btn" onclick="showSection('premi')">Premi</button>
+  <button class="nav-btn" onclick="showSection('info')">Info</button>
+</nav>
+
+<main class="main">
+
+<!-- =============================== OGGI =============================== -->
+<section class="section active" id="s-oggi">
+
+  <div class="xp-section">
+    <div class="xp-header">
+      <div class="xp-level" id="xpLevel">LV 1 — ROOKIE</div>
+      <div class="xp-points" id="xpPoints">0 / 500 XP</div>
+    </div>
+    <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card" style="--accent-color:var(--accent)">
+      <div class="val">22.8<span class="unit"></span></div>
+      <div class="lbl">BMI</div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--accent3)">
+      <div class="val" id="statStreak">0<span class="unit">🔥</span></div>
+      <div class="lbl">STREAK</div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--accent2)">
+      <div class="val" id="statKcalLeft">1900<span class="unit">k</span></div>
+      <div class="lbl">KCAL LEFT</div>
+    </div>
+    <div class="stat-card" style="--accent-color:var(--yellow)">
+      <div class="val" id="statXP">0<span class="unit">xp</span></div>
+      <div class="lbl">TOT XP</div>
+    </div>
+  </div>
+
+  <!-- KCAL RING + MACROS -->
+  <div class="card" id="kcalCard">
+    <div class="card-label">Calorie di oggi
+      <span class="info-pill" onclick="openModal('modalKcal')">⚡ come calcoliamo</span>
+    </div>
+    <div class="kcal-ring-wrap">
+      <div class="ring-cont">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="var(--surface2)" stroke-width="8"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="var(--accent)" stroke-width="8"
+            stroke-dasharray="264" id="kcalRing" stroke-dashoffset="264" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-txt">
+          <span class="rk" id="ringKcalConsumed">0</span>
+          <span class="rl" id="ringKcalTarget">/ 1900</span>
+          <small>KCAL</small>
+        </div>
+      </div>
+      <div style="flex:1">
+        <div style="font-size:13px;color:var(--muted);line-height:2.1;font-family:'DM Mono',monospace;">
+          Consumate: <strong id="kcalIn" style="color:var(--text)">0</strong> kcal<br>
+          Rimanenti: <strong id="kcalLeft" style="color:var(--accent)">1900</strong> kcal<br>
+          Obiettivo: <strong style="color:var(--text)">1900</strong> kcal
+        </div>
+        <button class="btn sm" style="margin-top:8px" onclick="showSection('tracker')">+ Aggiungi pasto →</button>
+      </div>
+    </div>
+    <div class="macro-row">
+      <div class="macro-pill carbo">
+        <span class="m-val" id="mCarboLeft">195</span>
+        <span class="m-lbl">Carbo</span>
+        <span class="m-sub" id="mCarboSub">0 / 195g</span>
+        <div class="bar-mini"><div class="bar-mini-fill" id="mCarbBar" style="width:0%"></div></div>
+      </div>
+      <div class="macro-pill pro">
+        <span class="m-val" id="mProLeft">150</span>
+        <span class="m-lbl">Proteine</span>
+        <span class="m-sub" id="mProSub">0 / 150g</span>
+        <div class="bar-mini"><div class="bar-mini-fill" id="mProBar" style="width:0%"></div></div>
+      </div>
+      <div class="macro-pill fat">
+        <span class="m-val" id="mFatLeft">53</span>
+        <span class="m-lbl">Grassi</span>
+        <span class="m-sub" id="mFatSub">0 / 53g</span>
+        <div class="bar-mini"><div class="bar-mini-fill" id="mFatBar" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STREAK WEEK -->
+  <div class="card">
+    <div class="card-label">Settimana</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:44px;color:var(--accent3);line-height:1;text-shadow:0 0 25px rgba(240,96,59,0.35)" id="streakNum">0</div>
+      <div>
+        <div style="font-size:14px;font-weight:500">Giorni consecutivi</div>
+        <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1px;margin-top:2px">Non mollare</div>
+      </div>
+    </div>
+    <div class="week-dots" id="weekDots"></div>
+  </div>
+
+  <!-- GOAL PROGRESS -->
+  <div class="card">
+    <div class="card-label">Progresso verso giugno</div>
+    <div class="progress-ring-wrap">
+      <div class="ring-container">
+        <svg width="85" height="85" viewBox="0 0 85 85">
+          <circle cx="42.5" cy="42.5" r="36" fill="none" stroke="var(--surface2)" stroke-width="7"/>
+          <circle cx="42.5" cy="42.5" r="36" fill="none" stroke="var(--accent)" stroke-width="7"
+            stroke-dasharray="226" id="goalRing" stroke-dashoffset="226" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-text"><span id="goalPct">0%</span><small>GOAL</small></div>
+      </div>
+      <div>
+        <div style="font-size:13px;line-height:2;color:var(--muted)">
+          Obiettivo: <strong style="color:var(--text)">69 kg</strong><br>
+          Attuale: <strong style="color:var(--text)" id="currentW">74 kg</strong><br>
+          Mancano: <strong style="color:var(--accent)" id="toGoal">5 kg</strong><br>
+          Deficit/g: <strong style="color:var(--accent2)">~300 kcal</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKLIST -->
+  <div class="card">
+    <div class="card-label">Check del giorno — <span id="todayDateLabel"></span></div>
+    <div id="checklist"></div>
+    <div style="margin-top:12px;display:flex;gap:8px;">
+      <button class="btn" onclick="completeDay()">✓ Chiudi giornata</button>
+      <button class="btn secondary" onclick="resetDay()">Reset</button>
+    </div>
+  </div>
+
+</section>
+
+<!-- =============================== TRACKER =============================== -->
+<section class="section" id="s-tracker">
+
+  <div class="card">
+    <div class="card-label">Aggiungi alimento</div>
+
+    <div class="food-search-wrap">
+      <input class="food-input" id="foodSearchInput" type="text" placeholder="Cerca alimento (es. pasta, pollo, avena…)" autocomplete="off" oninput="searchFood(this.value)" onblur="setTimeout(()=>closeDropdown(),180)">
+      <div class="food-dropdown" id="foodDropdown" style="display:none"></div>
+    </div>
+
+    <div id="selectedFoodPreview" style="display:none"></div>
+
+    <div class="qty-row" id="qtyRow" style="display:none">
+      <input class="qty-input" id="qtyInput" type="number" value="100" min="1" max="2000" placeholder="grammi">
+      <span class="qty-label">g / ml</span>
+      <button class="btn" onclick="addFoodLog()">+ Aggiungi</button>
+    </div>
+  </div>
+
+  <!-- AI SUGGESTION -->
+  <div class="ai-box" id="aiSuggestionBox">
+    <div class="ai-box-header">
+      <div class="ai-dot"></div>
+      <div class="ai-box-title">Suggerimento pasto</div>
+    </div>
+    <div class="ai-suggestion" id="aiSuggestionText">
+      Hai ancora <strong id="aiKcalLeft" style="color:var(--accent)">1900 kcal</strong> disponibili oggi.<br>
+      Inizia aggiungendo un pasto per ricevere suggerimenti personalizzati.
+    </div>
+  </div>
+
+  <!-- LOG OGGI -->
+  <div class="card">
+    <div class="card-label">Pasti di oggi</div>
+    <div id="foodLogList">
+      <div style="color:var(--muted);font-size:13px;text-align:center;padding:18px 0">Nessun alimento ancora. Aggiungi il tuo primo pasto!</div>
+    </div>
+    <div class="divider"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+      <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Totale giornata</span>
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent)" id="logTotal">0 kcal</span>
+    </div>
+  </div>
+
+  <!-- STORICO PASTI -->
+  <div class="card">
+    <div class="card-label">Storico pasti (ultimi giorni)</div>
+    <div id="mealHistory"></div>
+  </div>
+
+</section>
+
+<!-- =============================== PROGRAMMA =============================== -->
+<section class="section" id="s-programma">
+
+  <div class="highlight-box">
+    <div class="hb-title">Il tuo piano — Aprile → Giugno 2025</div>
+    <p>3 fasi da 4 settimane. Palestra <strong style="color:var(--accent)">2-3×/sett</strong> + cardio leggero. Deficit di 300 kcal/g per perdere grasso senza perdere massa muscolare.</p>
+  </div>
+
+  <div class="week-block">
+    <div class="week-header"><div class="week-title">FASE 1 — Sett 1-4</div><span class="phase-badge cut">ATTIVAZIONE</span></div>
+    <div class="day-row"><span class="day-tag">LUN</span><span class="day-activity"><strong>Palestra A</strong> — Upper (Petto, Spalle, Tricipiti)</span><span class="day-type gym">GYM</span></div>
+    <div class="day-row"><span class="day-tag">MAR</span><span class="day-activity">Camminata 35 min + addominali 15 min</span><span class="day-type cardio">CARDIO</span></div>
+    <div class="day-row"><span class="day-tag">MER</span><span class="day-activity">Riposo attivo — stretching 20 min</span><span class="day-type rest">REST</span></div>
+    <div class="day-row"><span class="day-tag">GIO</span><span class="day-activity"><strong>Palestra B</strong> — Lower + Core (Squat, Leg Press, Plank)</span><span class="day-type gym">GYM</span></div>
+    <div class="day-row"><span class="day-tag">VEN</span><span class="day-activity">Corsa leggera 20-25 min zona 2</span><span class="day-type cardio">CARDIO</span></div>
+    <div class="day-row"><span class="day-tag">SAB</span><span class="day-activity"><strong>Palestra C</strong> — Full Body funzionale (facoltativo)</span><span class="day-type gym">GYM</span></div>
+    <div class="day-row"><span class="day-tag">DOM</span><span class="day-activity">Riposo totale. Meal prep per la settimana.</span><span class="day-type rest">REST</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Scheda A — Upper Body</div>
+    <div style="font-size:12px;line-height:2.1;color:var(--text);margin-top:8px">
+      • Panca piana — 4×8-10 &nbsp;&nbsp; • Chest press macchina — 3×12<br>
+      • Shoulder press manubri — 3×10 &nbsp;&nbsp; • Alzate laterali — 3×15<br>
+      • French press — 3×12 &nbsp;&nbsp; • Tricipiti ai cavi — 3×15<br>
+      <span style="color:var(--muted);font-size:10px;font-family:'DM Mono',monospace">Recupero: 60-90s · ~50 min totali</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Scheda B — Lower + Core</div>
+    <div style="font-size:12px;line-height:2.1;color:var(--text);margin-top:8px">
+      • Squat bilanciere — 4×8-10 &nbsp;&nbsp; • Leg press — 3×12<br>
+      • Affondi manubri — 3×12/gamba &nbsp;&nbsp; • Leg curl — 3×12<br>
+      • Calf raise — 3×20 &nbsp;&nbsp; • Plank — 3×45-60s &nbsp;&nbsp; • Crunch bici — 3×20<br>
+      <span style="color:var(--muted);font-size:10px;font-family:'DM Mono',monospace">Recupero: 60-90s · ~55 min totali</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Scheda C — Full Body (facoltativo)</div>
+    <div style="font-size:12px;line-height:2.1;color:var(--text);margin-top:8px">
+      • Lat machine — 4×10-12 &nbsp;&nbsp; • Rematore bilanciere — 3×10<br>
+      • Pull-over — 3×12 &nbsp;&nbsp; • Curl manubri — 3×12<br>
+      • Hammer curl — 3×12 &nbsp;&nbsp; • Romanian deadlift — 3×10<br>
+      <span style="color:var(--muted);font-size:10px;font-family:'DM Mono',monospace">Recupero: 60-90s · ~50 min totali</span>
+    </div>
+  </div>
+
+  <div class="week-block">
+    <div class="week-header"><div class="week-title">FASE 2 — Sett 5-8</div><span class="phase-badge build">INTENSITÀ +</span></div>
+    <div class="day-row"><span class="day-tag">LUN</span><span class="day-activity"><strong>Palestra A+</strong> — Upper intensificato, superset</span><span class="day-type gym">GYM</span></div>
+    <div class="day-row"><span class="day-tag">MAR</span><span class="day-activity">Interval walk: 5' veloce / 1' jogging ×6</span><span class="day-type cardio">CARDIO</span></div>
+    <div class="day-row"><span class="day-tag">MER</span><span class="day-activity">Riposo attivo — mobilità</span><span class="day-type rest">REST</span></div>
+    <div class="day-row"><span class="day-tag">GIO</span><span class="day-activity"><strong>Palestra B+</strong> — Lower + Core circuit</span><span class="day-type gym">GYM</span></div>
+    <div class="day-row"><span class="day-tag">VEN</span><span class="day-activity">Corsa continua 30 min zona 2-3</span><span class="day-type cardio">CARDIO</span></div>
+    <div class="day-row"><span class="day-tag">SAB</span><span class="day-activity"><strong>Palestra C+</strong> — Full Body AMRAP</span><span class="day-type gym">GYM</span></div>
+    <div class="day-row"><span class="day-tag">DOM</span><span class="day-activity">Riposo. Prepara i pasti per la settimana.</span><span class="day-type rest">REST</span></div>
+  </div>
+
+  <div class="week-block">
+    <div class="week-header"><div class="week-title">FASE 3 — Sett 9-12</div><span class="phase-badge cut">PEAK — GIUGNO</span></div>
+    <div class="day-row"><span class="day-tag">LUN</span><span class="day-activity"><strong>Palestra</strong> — Upper volume alto, drop set</span><span class="day-type gym">GYM</span></div>
+    <div class="day-row"><span class="day-tag">MAR</span><span class="day-activity">HIIT leggero 20 min + core 15 min</span><span class="day-type cardio">CARDIO</span></div>
+    <div class="day-row"><span class="day-tag">MER</span><span class="day-activity">Riposo o stretching profondo</span><span class="day-type rest">REST</span></div>
+    <div class="day-row"><span class="day-tag">GIO</span><span class="day-activity"><strong>Palestra</strong> — Lower + core intensivo</span><span class="day-type gym">GYM</span></div>
+    <div class="day-row"><span class="day-tag">VEN</span><span class="day-activity">Corsa 35-40 min ritmo medio</span><span class="day-type cardio">CARDIO</span></div>
+    <div class="day-row"><span class="day-tag">SAB</span><span class="day-activity"><strong>Palestra</strong> — Full Body circuit finale</span><span class="day-type gym">GYM</span></div>
+    <div class="day-row"><span class="day-tag">DOM</span><span class="day-activity">Riposo completo. Sei quasi al traguardo.</span><span class="day-type rest">REST</span></div>
+  </div>
+
+</section>
+
+<!-- =============================== MENU =============================== -->
+<section class="section" id="s-menu">
+  <div class="highlight-box">
+    <div class="hb-title">Fabbisogno — Filippo 24a, 74kg, 1.80m</div>
+    <p>TDEE stimato: ~2200 kcal · Obiettivo deficit: <strong style="color:var(--accent)">1900 kcal/g</strong> (-300 kcal). Nei giorni di palestra puoi salire a 2100 kcal.
+    <span class="info-pill" onclick="openModal('modalKcal')">⚡ perché 1900?</span></p>
+  </div>
+
+  <div class="section-title">Menu Tipo — Giorno Normale</div>
+  <div class="meal-block"><div class="meal-time">☀️ Colazione — 7:30</div><div class="meal-desc">3 uova strapazzate + 2 fette pane integrale tostato<br>Caffè senza zucchero · Frutta fresca (mela o kiwi)</div><div class="meal-kcal">~420 kcal · P:26g · C:38g · G:14g</div></div>
+  <div class="meal-block"><div class="meal-time">🍎 Spuntino — 10:30</div><div class="meal-desc">Yogurt greco 0% (150g) + 1 manciata noci (20g)</div><div class="meal-kcal">~200 kcal · P:15g · C:12g · G:9g</div></div>
+  <div class="meal-block"><div class="meal-time">🍽️ Pranzo — 13:00</div><div class="meal-desc">Riso integrale 80g + petto pollo 150g alla griglia<br>Verdure grigliate + olio EVO 1 cucchiaio</div><div class="meal-kcal">~550 kcal · P:45g · C:65g · G:12g</div></div>
+  <div class="meal-block"><div class="meal-time">🥜 Spuntino — 16:30</div><div class="meal-desc">Crackers integrali 30g + ricotta magra 60g</div><div class="meal-kcal">~180 kcal · P:12g · C:20g · G:5g</div></div>
+  <div class="meal-block"><div class="meal-time">🌙 Cena — 20:00</div><div class="meal-desc">Salmone 150g al forno + patate dolci 150g + broccoli<br>oppure: Merluzzo + lenticchie 80g + verdure</div><div class="meal-kcal">~500 kcal · P:42g · C:55g · G:13g</div></div>
+
+  <div class="divider"></div>
+  <div class="section-title">Menu Tipo — Giorno Palestra</div>
+  <div class="meal-block"><div class="meal-time">💪 Pre-workout (+1.5-2h prima)</div><div class="meal-desc">Avena 60g + banana + miele 1 cucchiaino<br><em style="font-size:11px;color:var(--muted)">Perché: carbo rapidi per energia, proteine moderate per non appesantire</em></div><div class="meal-kcal">~350 kcal · P:10g · C:70g · G:4g</div></div>
+  <div class="meal-block"><div class="meal-time">⚡ Post-workout (entro 30-60 min)</div><div class="meal-desc">Frullato: 250ml latte scremato + banana + 30g whey<br><em style="font-size:11px;color:var(--muted)">Perché: la finestra anabolica richiede proteine veloci + carboidrati per il recupero muscolare</em></div><div class="meal-kcal">~400 kcal · P:40g · C:50g · G:3g</div></div>
+</section>
+
+<!-- =============================== PESO =============================== -->
+<section class="section" id="s-peso">
+  <div class="card">
+    <div class="card-label">Aggiungi pesata</div>
+    <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:10px;letter-spacing:1px;text-transform:uppercase">Pesati la mattina, a digiuno, prima di colazione</div>
+    <div class="weight-input-row">
+      <input class="w-input" type="number" id="weightInput" placeholder="es. 73.4" step="0.1" min="40" max="200">
+      <button class="btn" onclick="addWeight()">+ LOG</button>
+    </div>
+  </div>
+
+  <div class="card" id="weightChartCard" style="display:none">
+    <div class="card-label">Andamento peso — <span style="color:var(--accent2)">verde = linea obiettivo</span></div>
+    <canvas id="weightChart" height="110"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Storico pesate</div>
+    <div id="weightHistory"><div style="color:var(--muted);font-size:13px;text-align:center;padding:18px 0">Nessuna pesata ancora.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Dati fissi</div>
+    <div style="font-size:12px;line-height:2.3;font-family:'DM Mono',monospace;color:var(--muted)">
+      <span style="color:var(--text)">Età:</span> 24 anni &nbsp;·&nbsp; <span style="color:var(--text)">Altezza:</span> 1.80m<br>
+      <span style="color:var(--text)">Peso inizio:</span> 74 kg &nbsp;·&nbsp; <span style="color:var(--text)">Obiettivo:</span> 69 kg<br>
+      <span style="color:var(--text)">BMI inizio:</span> <span style="color:var(--accent)">22.8</span> &nbsp;·&nbsp; <span style="color:var(--text)">BMI goal:</span> <span style="color:var(--accent2)">21.3</span><br>
+      <span style="color:var(--text)">Grasso stimato:</span> ~18-20% → target &lt;15%
+    </div>
+  </div>
+</section>
+
+<!-- =============================== PREMI =============================== -->
+<section class="section" id="s-premi">
+  <div class="xp-section">
+    <div class="xp-header">
+      <div class="xp-level" id="xpLevel2">LV 1 — ROOKIE</div>
+      <div class="xp-points" id="xpPoints2">0 / 500 XP</div>
+    </div>
+    <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpFill2" style="width:0%"></div></div>
+  </div>
+  <div class="card">
+    <div class="card-label">Come guadagni XP</div>
+    <div style="font-size:12px;line-height:2.3;font-family:'DM Mono',monospace">
+      <span style="color:var(--accent)">+50</span> Palestra &nbsp; <span style="color:var(--accent)">+30</span> Cardio &nbsp; <span style="color:var(--accent)">+20</span> Giornata check<br>
+      <span style="color:var(--accent)">+15</span> Acqua ok &nbsp; <span style="color:var(--accent)">+10</span> Pesata log &nbsp; <span style="color:var(--accent)">+5</span> Dieta ok<br>
+      <span style="color:var(--accent)">+5</span> Pasto loggato &nbsp; <span style="color:var(--accent3)">×2</span> Streak 7+ gg
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-label">Livelli</div>
+    <div style="font-size:12px;line-height:2.3;font-family:'DM Mono',monospace;color:var(--muted)">
+      <span style="color:var(--accent)">LV1</span> ROOKIE · 0-500 &nbsp; <span style="color:var(--accent)">LV2</span> ATLETA · 500-1200<br>
+      <span style="color:var(--accent)">LV3</span> GUERRIERO · 1200-2500 &nbsp; <span style="color:var(--accent)">LV4</span> CAMPIONE · 2500-5000<br>
+      <span style="color:var(--accent2)">LV5</span> PANCIA PIATTA ⚡ · 5000+
+    </div>
+  </div>
+  <div class="section-title" style="margin-top:4px">Achievement</div>
+  <div class="achiev-grid" id="achievGrid"></div>
+</section>
+
+<!-- =============================== INFO =============================== -->
+<section class="section" id="s-info">
+
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="showTab('tab-kcal')">Calcolo kcal</button>
+    <button class="tab-btn" onclick="showTab('tab-macro')">Macros</button>
+    <button class="tab-btn" onclick="showTab('tab-storage')">💾 Salvataggio</button>
+    <button class="tab-btn" onclick="showTab('tab-tips')">Consigli</button>
+  </div>
+
+  <!-- TAB KCAL -->
+  <div class="tab-content active" id="tab-kcal">
+    <div class="card">
+      <div class="card-label">Come arriviamo a 1900 kcal/giorno</div>
+      <div class="explainer-block">
+        <div class="exp-title">Step 1 — BMR (Metabolismo Basale)</div>
+        <div class="exp-formula">
+          Formula Mifflin-St Jeor (maschio):<br>
+          BMR = <span class="var">10×peso</span> + <span class="var">6.25×altezza</span> − <span class="var">5×età</span> + 5<br>
+          = 10×<span class="var">74</span> + 6.25×<span class="var">180</span> − 5×<span class="var">24</span> + 5<br>
+          = 740 + 1125 − 120 + 5<br>
+          = <span class="res">1750 kcal/g</span> <span class="dim">(calorie a riposo assoluto)</span>
+        </div>
+      </div>
+      <div class="explainer-block">
+        <div class="exp-title">Step 2 — TDEE (Fabbisogno Reale)</div>
+        <div class="exp-formula">
+          BMR × <span class="var">fattore attività</span><br>
+          Filippo: lavoro sedentario + 2-3 gym/sett<br>
+          → fattore = <span class="var">1.375</span> (moderatamente attivo)<br>
+          TDEE = 1750 × 1.375 = <span class="res">~2200 kcal/g</span><br>
+          <span class="dim">Quante calorie bruci in media ogni giorno</span>
+        </div>
+      </div>
+      <div class="explainer-block">
+        <div class="exp-title">Step 3 — Deficit Calorico</div>
+        <div class="exp-formula">
+          TDEE − deficit = obiettivo giornaliero<br>
+          2200 − <span class="var">300</span> = <span class="res">1900 kcal/g</span><br>
+          <span class="dim">Perché 300 e non 500? Un deficit di 300 kcal</span><br>
+          <span class="dim">= ~300g di grasso/settimana. È sostenibile,</span><br>
+          <span class="dim">non intacca la massa muscolare, non crea</span><br>
+          <span class="dim">fame ossessiva. -5 kg in ~16 settimane.</span>
+        </div>
+      </div>
+      <div class="explainer-block">
+        <div class="exp-title">Step 4 — Giorni di palestra</div>
+        <div class="exp-formula">
+          Nei giorni di allenamento intenso:<br>
+          puoi mangiare <span class="res">2000-2100 kcal</span> senza perdere<br>
+          il deficit, perché bruci di più con il workout.<br>
+          <span class="dim">Non avere paura di mangiare di più dopo gym.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB MACRO -->
+  <div class="tab-content" id="tab-macro">
+    <div class="card">
+      <div class="card-label">Come dividiamo i 1900 kcal in macros</div>
+      <div class="explainer-block">
+        <div class="exp-title">Proteine — 150g · 600 kcal (32%)</div>
+        <div class="exp-formula">
+          <span class="var">2g × kg peso</span> = 2 × 74 = <span class="res">~148g → 150g</span><br>
+          <span class="dim">Proteine alte = mantieni muscoli durante il deficit.</span><br>
+          <span class="dim">1g proteina = 4 kcal.</span>
+        </div>
+      </div>
+      <div class="explainer-block">
+        <div class="exp-title">Carboidrati — 195g · 780 kcal (41%)</div>
+        <div class="exp-formula">
+          1900 − 600 (pro) − 477 (grassi) = <span class="res">~780 kcal</span><br>
+          780 ÷ 4 = <span class="res">195g carbo/g</span><br>
+          <span class="dim">I carbo sono carburante per palestra e cervello.</span><br>
+          <span class="dim">Vanno concentrati prima e dopo l'allenamento.</span>
+        </div>
+      </div>
+      <div class="explainer-block">
+        <div class="exp-title">Grassi — 53g · 477 kcal (25%)</div>
+        <div class="exp-formula">
+          <span class="var">0.7g × kg peso</span> = 0.7 × 74 = <span class="res">~52g → 53g</span><br>
+          <span class="dim">Grassi = ormoni, assorbimento vitamine, sazietà.</span><br>
+          <span class="dim">1g grasso = 9 kcal. Mai scendere sotto 40g/g.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB STORAGE -->
+  <div class="tab-content" id="tab-storage">
+    <div class="storage-card">
+      <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent2);margin-bottom:12px">Come funziona il salvataggio</div>
+      <p style="font-size:13px;line-height:1.7;margin-bottom:12px">Questa app usa il <strong>localStorage del browser</strong>. I dati vengono salvati automaticamente sul tuo dispositivo — nessun server, nessun account necessario.</p>
+
+      <div class="storage-method">
+        <span class="s-icon">✅</span>
+        <div>
+          <div class="s-title">Stesso browser, stesso dispositivo<span class="badge-green">FUNZIONA</span></div>
+          <div class="s-desc">Se apri il file ogni giorno dallo stesso browser (es. Chrome su iPhone), i dati ci sono sempre. Funziona anche offline.</div>
+        </div>
+      </div>
+      <div class="storage-method">
+        <span class="s-icon">⚠️</span>
+        <div>
+          <div class="s-title">Browser diverso o dispositivo diverso<span class="badge-orange">DATI SEPARATI</span></div>
+          <div class="s-desc">Chrome e Safari hanno localStorage separato. iPhone e PC hanno dati separati. I progressi non si sincronizzano automaticamente.</div>
+        </div>
+      </div>
+      <div class="storage-method">
+        <span class="s-icon">🧹</span>
+        <div>
+          <div class="s-title">Pulizia cache del browser<span class="badge-orange">DATI PERSI</span></div>
+          <div class="s-desc">Se pulisci la cache o i dati del sito, i progressi vengono cancellati. Fai backup periodici con il pulsante qui sotto.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">La soluzione migliore per te</div>
+      <div class="storage-method" style="border:none;padding:8px 0">
+        <span class="s-icon">🌐</span>
+        <div>
+          <div class="s-title">GitHub Pages <span class="badge-green">CONSIGLIATO</span></div>
+          <div class="s-desc">Carica il file su GitHub Pages (gratis). Ottieni un URL fisso tipo <em>filippo.github.io/fit</em> accessibile da qualsiasi dispositivo con lo stesso localStorage. Ti bastano 5 minuti.</div>
+        </div>
+      </div>
+      <div class="storage-method" style="padding:8px 0">
+        <span class="s-icon">📁</span>
+        <div>
+          <div class="s-title">Cartella iCloud / Google Drive</div>
+          <div class="s-desc">Salva il file in iCloud Drive e aprilo sempre con lo stesso browser su iPhone/Mac. Funziona bene se usi un solo dispositivo.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Backup e Ripristino dati</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="exportData()">⬇ Esporta backup JSON</button>
+        <button class="btn secondary" onclick="document.getElementById('importFile').click()">⬆ Importa backup</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <div style="font-size:11px;color:var(--muted);margin-top:10px;font-family:'DM Mono',monospace">Esporta periodicamente per non perdere i progressi. Il JSON contiene tutti i tuoi dati.</div>
+    </div>
+  </div>
+
+  <!-- TAB TIPS -->
+  <div class="tab-content" id="tab-tips">
+    <div class="card">
+      <div class="card-label">Regole fondamentali</div>
+      <div class="tip-row"><span class="tip-icon">🍽️</span><div class="tip-text"><strong>Non saltare i pasti.</strong> Mangiare poco non brucia più grasso — rallenta il metabolismo. 5 pasti piccoli > 2 pasti enormi.</div></div>
+      <div class="tip-row"><span class="tip-icon">🥩</span><div class="tip-text"><strong>Proteine ad ogni pasto.</strong> Almeno 25-30g per pasto mantengono massa muscolare durante il deficit.</div></div>
+      <div class="tip-row"><span class="tip-icon">💧</span><div class="tip-text"><strong>Bevi prima di mangiare.</strong> Un bicchiere d'acqua 15 min prima riduce la fame fino al 25%.</div></div>
+      <div class="tip-row"><span class="tip-icon">🧂</span><div class="tip-text"><strong>Riduci il sodio.</strong> Sale in eccesso = ritenzione idrica = pancia visivamente gonfia. Evita salumi e cibi confezionati.</div></div>
+      <div class="tip-row"><span class="tip-icon">😴</span><div class="tip-text"><strong>Dormi 7-8 ore.</strong> Il cortisolo da privazione del sonno accumula grasso addominale. Il recupero è allenamento.</div></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Lavoro in ufficio</div>
+      <div class="tip-row"><span class="tip-icon">🚶</span><div class="tip-text"><strong>1000 passi ogni ora.</strong> Alzati, gira, fai le scale. In 8h = +8000 passi extra — non sottovalutarlo.</div></div>
+      <div class="tip-row"><span class="tip-icon">🥡</span><div class="tip-text"><strong>Meal prep domenicale.</strong> Cucina riso, pollo e verdure per 3 giorni. Chi ha il cibo pronto non sbaglia.</div></div>
+      <div class="tip-row"><span class="tip-icon">🚫</span><div class="tip-text"><strong>Niente distributore.</strong> Porta snack: yogurt, frutta, noci. Pianifica prima di arrivare affamato.</div></div>
+    </div>
+  </div>
+
+</section>
+
+</main>
+
+<!-- ====== MODAL KCAL ====== -->
+<div class="modal-overlay" id="modalKcal" onclick="closeModal('modalKcal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal('modalKcal')">×</button>
+    <div class="modal-title">Perché 1900 kcal?</div>
+    <div class="explainer-block">
+      <div class="exp-title">BMR — Metabolismo Basale</div>
+      <div class="exp-formula">Mifflin-St Jeor: 10×74 + 6.25×180 − 5×24 + 5<br>= <span class="res">1750 kcal</span> <span class="dim">(calorie a riposo assoluto)</span></div>
+    </div>
+    <div class="explainer-block">
+      <div class="exp-title">TDEE — Fabbisogno reale</div>
+      <div class="exp-formula">1750 × 1.375 (sedentario + gym 2-3×) = <span class="res">~2200 kcal</span></div>
+    </div>
+    <div class="explainer-block">
+      <div class="exp-title">Obiettivo con deficit</div>
+      <div class="exp-formula">2200 − 300 = <span class="res">1900 kcal/g</span><br><span class="dim">-300 kcal/g = ~2100 kcal/settimana di deficit</span><br><span class="dim">= ~270g di grasso bruciato a settimana</span><br><span class="dim">= obiettivo 69 kg raggiungibile entro giugno ✓</span></div>
+    </div>
+    <button class="btn" style="width:100%;margin-top:8px" onclick="closeModal('modalKcal')">Capito ✓</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bnav-btn active" onclick="showSection('oggi')">📅<span>Oggi</span></button>
+  <button class="bnav-btn" onclick="showSection('tracker')">🍽️<span>Tracker</span></button>
+  <button class="bnav-btn" onclick="showSection('programma')">🏋️<span>Piano</span></button>
+  <button class="bnav-btn" onclick="showSection('peso')">⚖️<span>Peso</span></button>
+  <button class="bnav-btn" onclick="showSection('premi')">🏆<span>Premi</span></button>
+</nav>
+
+<script>
+// ===== CONSTANTS =====
+const GOAL_DATE = new Date('2025-06-01');
+const START_DATE = new Date('2025-04-08');
+const START_WEIGHT = 74, GOAL_WEIGHT = 69;
+const KCAL_TARGET = 1900;
+const MACRO_TARGET = { carbo: 195, pro: 150, fat: 53 };
+
+// ===== FOOD DATABASE =====
+const FOODS = [
+  {name:'Pasta (fusilli/spaghetti/penne)',per100:{kcal:353,p:11,c:72,f:1.5}},
+  {name:'Riso integrale',per100:{kcal:362,p:8,c:76,f:2.7}},
+  {name:'Riso bianco',per100:{kcal:356,p:7,c:79,f:0.6}},
+  {name:'Avena (fiocchi)',per100:{kcal:369,p:13,c:66,f:7}},
+  {name:'Pane integrale',per100:{kcal:224,p:9,c:43,f:2.5}},
+  {name:'Patate',per100:{kcal:77,p:2,c:17,f:0.1}},
+  {name:'Patate dolci',per100:{kcal:86,p:1.6,c:20,f:0.1}},
+  {name:'Quinoa (cotta)',per100:{kcal:120,p:4.4,c:22,f:1.9}},
+  {name:'Petto di pollo',per100:{kcal:165,p:31,c:0,f:3.6}},
+  {name:'Petto di tacchino',per100:{kcal:135,p:29,c:0,f:1.5}},
+  {name:'Manzo magro (fesa)',per100:{kcal:175,p:28,c:0,f:6.5}},
+  {name:'Salmone',per100:{kcal:208,p:20,c:0,f:13}},
+  {name:'Merluzzo/Branzino',per100:{kcal:90,p:19,c:0,f:1.2}},
+  {name:'Tonno al naturale',per100:{kcal:103,p:23,c:0,f:0.8}},
+  {name:'Uova intere (1 uovo ~55g)',per100:{kcal:143,p:13,c:0.7,f:10}},
+  {name:'Albumi',per100:{kcal:52,p:11,c:0.7,f:0.2}},
+  {name:'Yogurt greco 0%',per100:{kcal:57,p:10,c:4,f:0.4}},
+  {name:'Ricotta magra',per100:{kcal:105,p:11,c:3.5,f:5}},
+  {name:'Latte scremato',per100:{kcal:35,p:3.4,c:4.8,f:0.1}},
+  {name:'Mozzarella light',per100:{kcal:190,p:19,c:2,f:12}},
+  {name:'Lenticchie (cotte)',per100:{kcal:116,p:9,c:20,f:0.4}},
+  {name:'Ceci (cotti)',per100:{kcal:164,p:8.9,c:27,f:2.6}},
+  {name:'Fagioli (cotti)',per100:{kcal:127,p:8.7,c:23,f:0.5}},
+  {name:'Broccoli',per100:{kcal:34,p:2.8,c:7,f:0.4}},
+  {name:'Spinaci',per100:{kcal:23,p:2.9,c:3.6,f:0.4}},
+  {name:'Zucchine',per100:{kcal:17,p:1.2,c:3.1,f:0.3}},
+  {name:'Pomodori',per100:{kcal:18,p:0.9,c:3.9,f:0.2}},
+  {name:'Insalata mista',per100:{kcal:15,p:1.3,c:2.9,f:0.2}},
+  {name:'Mela',per100:{kcal:52,p:0.3,c:14,f:0.2}},
+  {name:'Banana',per100:{kcal:89,p:1.1,c:23,f:0.3}},
+  {name:'Kiwi',per100:{kcal:61,p:1.1,c:15,f:0.5}},
+  {name:'Fragole',per100:{kcal:32,p:0.7,c:7.7,f:0.3}},
+  {name:'Olio d\'oliva EVO',per100:{kcal:884,p:0,c:0,f:100}},
+  {name:'Mandorle',per100:{kcal:579,p:21,c:22,f:50}},
+  {name:'Noci',per100:{kcal:654,p:15,c:14,f:65}},
+  {name:'Whey protein (polvere)',per100:{kcal:380,p:75,c:10,f:4}},
+  {name:'Crackers integrali',per100:{kcal:408,p:10,c:71,f:7.5}},
+  {name:'Miele',per100:{kcal:304,p:0.3,c:82,f:0}},
+  {name:'Pizzoccherì/pasta integrale',per100:{kcal:342,p:13,c:66,f:3}},
+];
+
+const ACHIEVEMENTS = [
+  {id:'first_gym',icon:'🏋️',name:'Prima Palestra',xp:50},
+  {id:'first_log',icon:'⚖️',name:'Prima Pesata',xp:10},
+  {id:'first_food',icon:'🍽️',name:'Primo Pasto Loggato',xp:20},
+  {id:'streak3',icon:'🔥',name:'3 Giorni Streak',xp:50},
+  {id:'streak7',icon:'⚡',name:'Settimana Piena',xp:150},
+  {id:'streak14',icon:'💪',name:'2 Settimane',xp:300},
+  {id:'lv2',icon:'🌟',name:'Level Up!',xp:100},
+  {id:'lose1',icon:'📉',name:'-1 kg',xp:100},
+  {id:'lose3',icon:'🎯',name:'-3 kg',xp:300},
+  {id:'goal',icon:'🏆',name:'Obiettivo!',xp:500},
+];
+
+const LEVELS=[
+  {min:0,max:500,name:'LV 1 — ROOKIE'},
+  {min:500,max:1200,name:'LV 2 — ATLETA'},
+  {min:1200,max:2500,name:'LV 3 — GUERRIERO'},
+  {min:2500,max:5000,name:'LV 4 — CAMPIONE'},
+  {min:5000,max:99999,name:'LV 5 — PANCIA PIATTA ⚡'},
+];
+
+const DAILY_CHECKS=[
+  {id:'gym',text:'Sessione palestra / allenamento',xp:50},
+  {id:'water',text:'Bevuto 2.5L+ di acqua',xp:15},
+  {id:'diet',text:'Dieta rispettata (macro ok)',xp:5},
+  {id:'cardio',text:'Cardio / camminata 20+ min',xp:30},
+  {id:'sleep',text:'Dormito 7-8 ore',xp:10},
+  {id:'steps',text:'Raggiunti 8000+ passi',xp:10},
+];
+
+const DAYS_IT=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
+
+// ===== STORAGE =====
+function getState(){
+  const s=JSON.parse(localStorage.getItem('filippofit_v2')||'{}');
+  if(!s.xp)s.xp=0;
+  if(!s.weights)s.weights=[];
+  if(!s.days)s.days={};
+  if(!s.achievements)s.achievements=[];
+  if(!s.streak)s.streak=0;
+  if(!s.lastDay)s.lastDay=null;
+  return s;
+}
+function saveState(s){localStorage.setItem('filippofit_v2',JSON.stringify(s));}
+function todayKey(){const d=new Date();return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;}
+
+function getDayData(){
+  const s=getState();
+  const k=todayKey();
+  if(!s.days[k])s.days[k]={checks:{},completed:false,foods:[],totalKcal:0,totalP:0,totalC:0,totalF:0};
+  return {s,k,day:s.days[k]};
+}
+
+// ===== NAV =====
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn,.bnav-btn').forEach(b=>b.classList.remove('active'));
+  const el=document.getElementById('s-'+id);
+  if(el)el.classList.add('active');
+  document.querySelectorAll(`[onclick*="'${id}'"]`).forEach(b=>b.classList.add('active'));
+  if(id==='peso')renderWeightChart();
+  if(id==='tracker')updateAISuggestion();
+}
+
+function showTab(id){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ===== MODALS =====
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// ===== XP =====
+function getLevelInfo(xp){
+  for(let i=LEVELS.length-1;i>=0;i--)if(xp>=LEVELS[i].min)return{...LEVELS[i],index:i};
+  return{...LEVELS[0],index:0};
+}
+function updateXPUI(){
+  const s=getState();
+  const lv=getLevelInfo(s.xp);
+  const pct=Math.min(100,((s.xp-lv.min)/(lv.max-lv.min))*100);
+  const pts=`${s.xp} / ${lv.max} XP`;
+  ['xpLevel','xpLevel2'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=lv.name;});
+  ['xpPoints','xpPoints2'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=pts;});
+  ['xpFill','xpFill2'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.width=pct+'%';});
+  const sx=document.getElementById('statXP');if(sx)sx.innerHTML=`${s.xp}<span class="unit">xp</span>`;
+}
+
+// ===== TOAST =====
+let toastT;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ===== FOOD SEARCH =====
+let selectedFood=null;
+function searchFood(q){
+  const dd=document.getElementById('foodDropdown');
+  if(!q||q.length<2){dd.style.display='none';return;}
+  const results=FOODS.filter(f=>f.name.toLowerCase().includes(q.toLowerCase())).slice(0,8);
+  if(!results.length){dd.style.display='none';return;}
+  dd.innerHTML=results.map((f,i)=>`
+    <div class="food-opt" onclick="selectFood(${FOODS.indexOf(f)})">
+      <div class="food-opt-name">${f.name}</div>
+      <div class="food-opt-info">${f.per100.kcal} kcal/100g · P:${f.per100.p}g C:${f.per100.c}g G:${f.per100.f}g</div>
+    </div>`).join('');
+  dd.style.display='block';
+}
+
+function closeDropdown(){document.getElementById('foodDropdown').style.display='none';}
+
+function selectFood(idx){
+  selectedFood=FOODS[idx];
+  closeDropdown();
+  document.getElementById('foodSearchInput').value=selectedFood.name;
+  const prev=document.getElementById('selectedFoodPreview');
+  const qty=parseInt(document.getElementById('qtyInput').value)||100;
+  prev.style.display='block';
+  prev.innerHTML=`<strong>${selectedFood.name}</strong><br>
+    <span style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace">Per 100g: ${selectedFood.per100.kcal} kcal · P:${selectedFood.per100.p}g · C:${selectedFood.per100.c}g · G:${selectedFood.per100.f}g</span>`;
+  document.getElementById('qtyRow').style.display='flex';
+  document.getElementById('qtyInput').oninput=()=>updatePreviewCalc();
+  updatePreviewCalc();
+}
+
+function updatePreviewCalc(){
+  if(!selectedFood)return;
+  const qty=parseFloat(document.getElementById('qtyInput').value)||100;
+  const m=selectedFood.per100;
+  const k=Math.round(m.kcal*qty/100);
+  const p=Math.round(m.p*qty/100*10)/10;
+  const c=Math.round(m.c*qty/100*10)/10;
+  const f=Math.round(m.f*qty/100*10)/10;
+  const prev=document.getElementById('selectedFoodPreview');
+  prev.innerHTML=`<strong style="color:var(--accent)">${selectedFood.name}</strong> — <strong style="color:var(--accent)">${k} kcal</strong><br>
+    <span style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace">Per ${qty}g: P:${p}g · C:${c}g · G:${f}g</span>`;
+}
+
+function addFoodLog(){
+  if(!selectedFood){showToast('Seleziona prima un alimento');return;}
+  const qty=parseFloat(document.getElementById('qtyInput').value)||100;
+  const m=selectedFood.per100;
+  const entry={
+    name:selectedFood.name,qty,
+    kcal:Math.round(m.kcal*qty/100),
+    p:Math.round(m.p*qty/100*10)/10,
+    c:Math.round(m.c*qty/100*10)/10,
+    f:Math.round(m.f*qty/100*10)/10,
+    time:new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})
+  };
+
+  const {s,k,day}=getDayData();
+  if(!day.foods)day.foods=[];
+  day.foods.push(entry);
+  day.totalKcal=(day.totalKcal||0)+entry.kcal;
+  day.totalP=(day.totalP||0)+entry.p;
+  day.totalC=(day.totalC||0)+entry.c;
+  day.totalF=(day.totalF||0)+entry.f;
+  s.xp+=5;
+  saveState(s);
+
+  // Reset UI
+  selectedFood=null;
+  document.getElementById('foodSearchInput').value='';
+  document.getElementById('selectedFoodPreview').style.display='none';
+  document.getElementById('qtyRow').style.display='none';
+  document.getElementById('qtyInput').value='100';
+
+  renderFoodLog();
+  updateMacroUI();
+  updateAISuggestion();
+  updateXPUI();
+  checkAchievements();
+  showToast(`+${entry.kcal} kcal — ${entry.name} loggato!`);
+}
+
+function removeFoodEntry(idx){
+  const {s,k,day}=getDayData();
+  const entry=day.foods[idx];
+  day.foods.splice(idx,1);
+  day.totalKcal=Math.max(0,(day.totalKcal||0)-entry.kcal);
+  day.totalP=Math.max(0,(day.totalP||0)-entry.p);
+  day.totalC=Math.max(0,(day.totalC||0)-entry.c);
+  day.totalF=Math.max(0,(day.totalF||0)-entry.f);
+  saveState(s);
+  renderFoodLog();
+  updateMacroUI();
+  updateAISuggestion();
+}
+
+function renderFoodLog(){
+  const {day}=getDayData();
+  const container=document.getElementById('foodLogList');
+  const total=document.getElementById('logTotal');
+  if(!container)return;
+  const foods=day.foods||[];
+  if(!foods.length){
+    container.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:18px 0">Nessun alimento ancora.</div>';
+    if(total)total.textContent='0 kcal';
+    return;
+  }
+  container.innerHTML=foods.map((f,i)=>`
+    <div class="log-item">
+      <div class="log-name">${f.name}<br><span style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace">${f.qty}g · ${f.time}</span></div>
+      <div class="log-qty">P:${f.p}g C:${f.c}g G:${f.f}g</div>
+      <div class="log-kcal">${f.kcal}</div>
+      <button class="log-del" onclick="removeFoodEntry(${i})">×</button>
+    </div>`).join('');
+  if(total)total.textContent=`${day.totalKcal||0} kcal`;
+  renderMealHistory();
+}
+
+function renderMealHistory(){
+  const s=getState();
+  const container=document.getElementById('mealHistory');
+  if(!container)return;
+  const keys=Object.keys(s.days).sort().reverse().filter(k=>k!==todayKey()&&s.days[k].foods&&s.days[k].foods.length>0).slice(0,5);
+  if(!keys.length){container.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:14px 0">Nessuno storico ancora.</div>';return;}
+  container.innerHTML=keys.map(k=>{
+    const d=s.days[k];
+    const date=new Date(+k.split('-')[0],+k.split('-')[1],+k.split('-')[2]);
+    const ds=date.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase">${ds}</span>
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--accent)">${d.totalKcal||0} kcal</span>
+      </div>
+      <div style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace">P:${Math.round(d.totalP||0)}g · C:${Math.round(d.totalC||0)}g · G:${Math.round(d.totalF||0)}g · ${(d.foods||[]).length} pasti</div>
+    </div>`;
+  }).join('');
+}
+
+// ===== MACRO UI =====
+function updateMacroUI(){
+  const {day}=getDayData();
+  const consumed=day.totalKcal||0;
+  const p=day.totalP||0, c=day.totalC||0, f=day.totalF||0;
+  const left=Math.max(0,KCAL_TARGET-consumed);
+
+  // Ring
+  const pct=Math.min(100,(consumed/KCAL_TARGET)*100);
+  const ring=document.getElementById('kcalRing');
+  if(ring)ring.style.strokeDashoffset=264-(264*pct/100);
+  const rk=document.getElementById('ringKcalConsumed');if(rk)rk.textContent=consumed;
+
+  ['kcalIn','kcalLeft'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(el)el.textContent=i===0?consumed:left;
+  });
+
+  const skl=document.getElementById('statKcalLeft');
+  if(skl)skl.innerHTML=`${left}<span class="unit">k</span>`;
+
+  // Macros
+  const macros=[
+    {id:'mCarboLeft',sid:'mCarboSub',bid:'mCarbBar',got:c,target:MACRO_TARGET.carbo},
+    {id:'mProLeft',sid:'mProSub',bid:'mProBar',got:p,target:MACRO_TARGET.pro},
+    {id:'mFatLeft',sid:'mFatSub',bid:'mFatBar',got:f,target:MACRO_TARGET.fat},
+  ];
+  macros.forEach(m=>{
+    const rem=Math.max(0,m.target-m.got);
+    const el=document.getElementById(m.id);if(el)el.textContent=Math.round(rem);
+    const sub=document.getElementById(m.sid);if(sub)sub.textContent=`${Math.round(m.got)} / ${m.target}g`;
+    const bar=document.getElementById(m.bid);if(bar)bar.style.width=Math.min(100,(m.got/m.target)*100)+'%';
+  });
+}
+
+// ===== AI SUGGESTION =====
+function updateAISuggestion(){
+  const {day}=getDayData();
+  const consumed=day.totalKcal||0;
+  const left=Math.max(0,KCAL_TARGET-consumed);
+  const pLeft=Math.max(0,MACRO_TARGET.pro-(day.totalP||0));
+  const cLeft=Math.max(0,MACRO_TARGET.carbo-(day.totalC||0));
+  const fLeft=Math.max(0,MACRO_TARGET.fat-(day.totalF||0));
+
+  const aiEl=document.getElementById('aiSuggestionText');
+  const aiKcal=document.getElementById('aiKcalLeft');
+  if(aiKcal)aiKcal.textContent=left;
+
+  if(!aiEl)return;
+
+  let suggestion='';
+
+  if(left<=0){
+    suggestion='🎯 <strong style="color:var(--accent2)">Obiettivo raggiunto!</strong> Hai completato le tue calorie per oggi. Se hai ancora fame, opta per verdure non condite (broccoli, insalata) — praticamente zero calorie.';
+  } else if(left<200){
+    suggestion=`Hai solo <strong style="color:var(--accent)">${left} kcal</strong> rimanenti. Puoi chiudere con uno spuntino leggero: yogurt greco 0% (150g = ~85 kcal) o una frutto (mela = ~80 kcal).`;
+  } else if(left<500){
+    // Suggest a balanced small meal
+    const opts=['🥗 <strong>Insalata con tonno</strong>: insalata mista 100g + tonno al naturale 100g + pomodori + olio EVO 1 cucchiaino','🍽️ <strong>Merluzzo + verdure</strong>: merluzzo 120g + zucchine 150g + olio EVO 1 cucchiaino','🥚 <strong>Frittata leggera</strong>: 3 albumi + 1 uovo + spinaci + pomodori'];
+    suggestion=`Hai <strong style="color:var(--accent)">${left} kcal</strong> rimaste. Ideale per un pasto leggero ma completo:<br><br>${opts[new Date().getHours()%3]}`;
+    if(pLeft>30)suggestion+=`<br><br>⚠️ Attenzione: ti mancano ancora <strong style="color:var(--accent2)">${Math.round(pLeft)}g di proteine</strong>. Includi una fonte proteica.`;
+  } else if(left<900){
+    suggestion=`Hai <strong style="color:var(--accent)">${left} kcal</strong> per il pasto principale. ${pLeft>40?`Priorità proteica: ti mancano <strong style="color:var(--accent2)">${Math.round(pLeft)}g di proteine</strong>. `:''}<br><br>
+    🍽️ <strong>Opzione consigliata</strong>: ${pLeft>40?'Pollo 180g (297 kcal) + riso integrale 70g (252 kcal) + verdure = ~600 kcal':'Salmone 150g + patate dolci 150g + broccoli = ~520 kcal'}`;
+  } else {
+    const hour=new Date().getHours();
+    if(hour<11)suggestion=`Buona giornata! Hai <strong style="color:var(--accent)">${left} kcal</strong> ancora disponibili. Distribuiscile su 3-4 pasti. <strong>Inizia con una colazione proteica</strong>: uova + pane integrale.`;
+    else if(hour<14)suggestion=`Hai <strong style="color:var(--accent)">${left} kcal</strong> rimaste. Perfetto per un pranzo completo da 500-600 kcal + spuntino pomeriggio + cena.`;
+    else if(hour<18)suggestion=`<strong style="color:var(--accent)">${left} kcal</strong> rimaste per il resto della giornata. Spuntino 150-200 kcal ora, poi cena 450-500 kcal.`;
+    else suggestion=`Cena in arrivo! Hai <strong style="color:var(--accent)">${left} kcal</strong> disponibili. ${left>600?'Puoi permetterti una cena soddisfacente: proteine + carbo + verdure.':'Tieni la cena leggera: proteine magre + verdure + poco condimento.'}`;
+  }
+
+  aiEl.innerHTML=suggestion;
+}
+
+// ===== CHECKLIST =====
+function buildChecklist(){
+  const container=document.getElementById('checklist');if(!container)return;
+  const {day}=getDayData();
+  container.innerHTML=DAILY_CHECKS.map(c=>{
+    const done=day.checks?.[c.id];
+    return `<div class="check-item${done?' done':''}" onclick="toggleCheck('${c.id}',${c.xp})">
+      <div class="check-box">${done?'✓':''}</div>
+      <div class="check-text">${c.text}</div>
+      <div class="xp-badge">+${c.xp}xp</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCheck(id,xp){
+  const {s,k,day}=getDayData();
+  const was=day.checks?.[id];
+  if(!day.checks)day.checks={};
+  day.checks[id]=!was;
+  if(!was)s.xp+=xp; else s.xp=Math.max(0,s.xp-xp);
+  saveState(s);
+  buildChecklist();
+  updateXPUI();
+  checkAchievements();
+}
+
+function completeDay(){
+  const {s,k,day}=getDayData();
+  day.completed=true;
+  const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+  const yk=`${yesterday.getFullYear()}-${yesterday.getMonth()}-${yesterday.getDate()}`;
+  if(s.lastDay===yk||!s.lastDay)s.streak=(s.streak||0)+1; else s.streak=1;
+  s.lastDay=k;s.xp+=20;
+  saveState(s);
+  buildWeekDots();updateStreakUI();updateXPUI();updateGoalRing();checkAchievements();
+  showToast('🎉 Giornata completata! +20 XP');
+}
+
+function resetDay(){
+  const {s,k}=getDayData();
+  s.days[k]={checks:{},completed:false,foods:[],totalKcal:0,totalP:0,totalC:0,totalF:0};
+  saveState(s);
+  buildChecklist();renderFoodLog();updateMacroUI();updateAISuggestion();
+}
+
+// ===== STREAK & WEEK =====
+function updateStreakUI(){
+  const s=getState();
+  const el=document.getElementById('streakNum');if(el)el.textContent=s.streak;
+  const el2=document.getElementById('statStreak');if(el2)el2.innerHTML=`${s.streak}<span class="unit">🔥</span>`;
+}
+
+function buildWeekDots(){
+  const container=document.getElementById('weekDots');if(!container)return;
+  const s=getState();
+  container.innerHTML='';
+  const today=new Date();
+  const sow=new Date(today);sow.setDate(today.getDate()-today.getDay()+1);
+  for(let i=0;i<7;i++){
+    const d=new Date(sow);d.setDate(sow.getDate()+i);
+    const key=`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const isToday=key===todayKey();
+    const isDone=s.days[key]?.completed;
+    const dot=document.createElement('div');
+    dot.className='week-dot'+(isDone?' done':'')+(isToday&&!isDone?' today':'');
+    dot.textContent=DAYS_IT[d.getDay()];
+    container.appendChild(dot);
+  }
+}
+
+// ===== GOAL RING =====
+function updateGoalRing(){
+  const s=getState();
+  const today=new Date();
+  const totalDays=(GOAL_DATE-START_DATE)/86400000;
+  const elapsed=(today-START_DATE)/86400000;
+  const pct=Math.min(100,Math.max(0,(elapsed/totalDays)*100));
+  const ring=document.getElementById('goalRing');
+  if(ring)ring.style.strokeDashoffset=226-(226*pct/100);
+  const pctEl=document.getElementById('goalPct');if(pctEl)pctEl.textContent=Math.round(pct)+'%';
+  const latestW=s.weights.length>0?s.weights[s.weights.length-1].w:START_WEIGHT;
+  const toGoal=Math.max(0,(latestW-GOAL_WEIGHT)).toFixed(1);
+  const cw=document.getElementById('currentW');if(cw)cw.textContent=latestW+' kg';
+  const tg=document.getElementById('toGoal');if(tg)tg.textContent=toGoal+' kg';
+}
+
+// ===== WEIGHT =====
+function addWeight(){
+  const input=document.getElementById('weightInput');
+  const val=parseFloat(input.value);
+  if(!val||val<30||val>200){showToast('Inserisci un peso valido');return;}
+  const s=getState();
+  s.weights.push({w:val,date:new Date().toISOString()});
+  s.xp+=10;
+  saveState(s);
+  input.value='';
+  renderWeightHistory();renderWeightChart();updateXPUI();updateGoalRing();checkAchievements();
+  showToast(`⚖️ ${val} kg loggato! +10 XP`);
+}
+
+function renderWeightHistory(){
+  const s=getState();
+  const container=document.getElementById('weightHistory');if(!container)return;
+  if(!s.weights.length){container.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:18px 0">Nessuna pesata ancora.</div>';return;}
+  container.innerHTML=[...s.weights].reverse().map((e,i,arr)=>{
+    const prev=arr[i+1];
+    const delta=prev?(e.w-prev.w).toFixed(1):null;
+    const d=new Date(e.date);
+    const ds=d.toLocaleDateString('it-IT',{day:'2-digit',month:'short'});
+    const bmi=(e.w/(1.8*1.8)).toFixed(1);
+    return `<div class="weight-entry">
+      <span class="w-date">${ds}</span>
+      <span class="w-val">${e.w}</span><span class="w-unit">kg</span>
+      <span class="w-bmi">BMI ${bmi}</span>
+      ${delta!==null?`<span class="w-delta ${parseFloat(delta)<0?'neg':'pos'}">${parseFloat(delta)>0?'+':''}${delta}kg</span>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderWeightChart(){
+  const s=getState();
+  const card=document.getElementById('weightChartCard');if(!card)return;
+  if(s.weights.length<2){card.style.display='none';return;}
+  card.style.display='block';
+  const canvas=document.getElementById('weightChart');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.offsetWidth||300;const H=110;
+  canvas.width=W;canvas.height=H;
+  const weights=s.weights.map(e=>e.w);
+  const allW=[...weights,GOAL_WEIGHT];
+  const minW=Math.min(...allW)-1;const maxW=Math.max(...allW)+1;const range=maxW-minW;
+  ctx.clearRect(0,0,W,H);
+  const gY=(w)=>H-((w-minW)/range)*(H-20)-10;
+  const gX=(i,len)=>(i/(len-1))*(W-20)+10;
+  // Goal line
+  const gy=gY(GOAL_WEIGHT);
+  ctx.beginPath();ctx.strokeStyle='rgba(59,240,178,0.4)';ctx.setLineDash([4,4]);ctx.lineWidth=1.5;
+  ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='rgba(59,240,178,0.7)';ctx.font='9px DM Mono,monospace';ctx.fillText('69 kg',4,gy-4);
+  // Weight line
+  ctx.beginPath();ctx.strokeStyle='#c8f135';ctx.lineWidth=2.5;
+  weights.forEach((w,i)=>{
+    const x=gX(i,weights.length),y=gY(w);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  weights.forEach((w,i)=>{
+    const x=gX(i,weights.length),y=gY(w);
+    ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle='#c8f135';ctx.fill();
+  });
+}
+
+// ===== COUNTDOWN =====
+function updateCountdown(){
+  const diff=Math.ceil((GOAL_DATE-new Date())/86400000);
+  const el=document.getElementById('daysLeft');if(el)el.textContent=Math.max(0,diff);
+}
+
+function updateTodayLabel(){
+  const el=document.getElementById('todayDateLabel');
+  if(el)el.textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+}
+
+// ===== ACHIEVEMENTS =====
+function checkAchievements(){
+  const s=getState();
+  const unlock=(id)=>{
+    if(!s.achievements.includes(id)){
+      s.achievements.push(id);
+      const a=ACHIEVEMENTS.find(x=>x.id===id);
+      s.xp+=(a?.xp||0);
+      saveState(s);
+      setTimeout(()=>showToast(`🏆 Achievement: ${a?.name}!`),500);
+    }
+  };
+  if(s.streak>=3)unlock('streak3');
+  if(s.streak>=7)unlock('streak7');
+  if(s.streak>=14)unlock('streak14');
+  if(getLevelInfo(s.xp).index>=1)unlock('lv2');
+  if(s.weights.length>=1)unlock('first_log');
+  const lw=s.weights.length>0?s.weights[s.weights.length-1].w:START_WEIGHT;
+  if(lw<=START_WEIGHT-1)unlock('lose1');
+  if(lw<=START_WEIGHT-3)unlock('lose3');
+  if(lw<=GOAL_WEIGHT)unlock('goal');
+  const todayFoods=(s.days[todayKey()]?.foods||[]);
+  if(todayFoods.length>=1)unlock('first_food');
+  renderAchievements();
+  updateXPUI();
+}
+
+function renderAchievements(){
+  const container=document.getElementById('achievGrid');if(!container)return;
+  const s=getState();
+  container.innerHTML=ACHIEVEMENTS.map(a=>{
+    const unlocked=s.achievements.includes(a.id);
+    return `<div class="achiev-item${unlocked?' unlocked':''}">
+      <span class="achiev-icon">${a.icon}</span>
+      <div class="achiev-name">${a.name}</div>
+    </div>`;
+  }).join('');
+}
+
+// ===== EXPORT / IMPORT =====
+function exportData(){
+  const s=getState();
+  const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`filippofit-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();URL.revokeObjectURL(url);
+  showToast('✅ Backup esportato!');
+}
+
+function importData(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=(ev)=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      localStorage.setItem('filippofit_v2',JSON.stringify(data));
+      showToast('✅ Dati importati! Ricarico...');
+      setTimeout(()=>location.reload(),1200);
+    }catch{showToast('❌ File non valido');}
+  };
+  reader.readAsText(file);
+}
+
+// ===== INIT =====
+function init(){
+  updateCountdown();
+  updateTodayLabel();
+  buildChecklist();
+  buildWeekDots();
+  updateStreakUI();
+  updateXPUI();
+  updateGoalRing();
+  updateMacroUI();
+  renderFoodLog();
+  renderMealHistory();
+  updateAISuggestion();
+  renderWeightHistory();
+  renderAchievements();
+  checkAchievements();
+}
+
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
